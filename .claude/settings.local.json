@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip --version)",
+      "Bash(pip install *)",
+      "Bash(python -m py_compile config.py blocker.py persistence.py ui_window.py locky.py)",
+      "Bash(python -c ' *)",
+      "Bash(python -m py_compile locky.py installer.py build.py)",
+      "Bash(python -m py_compile build.py)"
+    ]
+  }
+}

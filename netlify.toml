@@ -1,0 +1,19 @@
+[build]
+  publish = "web"
+  # No build command — the web/ folder is pure static HTML + the pre-built exe.
+  # Run  python build.py  locally first to populate  web/dist/Locky_Installer.exe,
+  # then commit that file and deploy.
+
+[[headers]]
+  for = "/dist/Locky_Installer.exe"
+  [headers.values]
+    Content-Type        = "application/octet-stream"
+    Content-Disposition = "attachment; filename=\"Locky_Installer.exe\""
+    Cache-Control       = "public, max-age=3600"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options   = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy   = "strict-origin-when-cross-origin"

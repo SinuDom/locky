@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locky — Deep Focus. Zero Distractions.</title>
+  <meta name="description" content="Locky blocks everything on your PC except the apps and websites you choose. The only way out: hold a button for 5 solid minutes." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #2563EB;
+      --blue-d:  #1D4ED8;
+      --blue-l:  #DBEAFE;
+      --red:     #DC2626;
+      --green:   #16A34A;
+      --txt:     #111111;
+      --txt2:    #6B7280;
+      --bg:      #FFFFFF;
+      --bg2:     #F9FAFB;
+      --border:  #E5E7EB;
+      --radius:  14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.6;
+    }
+
+    /* ── Nav ──────────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 60px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--txt);
+      text-decoration: none;
+    }
+    .nav-logo .lock { font-size: 20px; }
+    .nav-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 20px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background .15s;
+    }
+    .nav-dl:hover { background: var(--blue-d); }
+
+    /* ── Hero ─────────────────────────────────────────────────────── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 100px 24px 80px;
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--blue-l);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 999px;
+      margin-bottom: 28px;
+      letter-spacing: .03em;
+    }
+    .hero h1 {
+      font-size: clamp(42px, 7vw, 72px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -.03em;
+      color: var(--txt);
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    .hero h1 .accent { color: var(--blue); }
+    .hero p {
+      font-size: 18px;
+      color: var(--txt2);
+      max-width: 540px;
+      margin-bottom: 48px;
+    }
+
+    /* download button */
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 44px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      text-decoration: none;
+      box-shadow: 0 4px 24px rgba(37,99,235,.30);
+      transition: background .15s, transform .1s, box-shadow .15s;
+    }
+    .dl-btn:hover {
+      background: var(--blue-d);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(37,99,235,.35);
+    }
+    .dl-btn:active { transform: translateY(0); }
+    .dl-btn svg { flex-shrink: 0; }
+    .dl-meta {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--txt2);
+    }
+
+    /* ── App preview ──────────────────────────────────────────────── */
+    .preview {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px 24px 80px;
+      flex-wrap: wrap;
+    }
+    .screen-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      width: 240px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.06);
+    }
+    .screen-card .bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #FF5F57; }
+    .dot.y { background: #FEBC2E; }
+    .dot.g { background: #28C840; }
+    .screen-body { padding: 20px 16px; }
+
+    /* Setup screen mock */
+    .mock-title { font-size: 15px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .mock-sub   { font-size: 11px; color: var(--txt2); text-align: center; margin-bottom: 16px; }
+    .mock-time  {
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      font-size: 32px; font-weight: 800; margin-bottom: 16px; letter-spacing: -.02em;
+    }
+    .mock-colon { color: var(--txt2); }
+    .mock-btn   {
+      display: block; width: 100%; padding: 10px; border-radius: 10px;
+      background: var(--blue); color: #fff; font-size: 13px; font-weight: 700;
+      text-align: center;
+    }
+
+    /* Locked screen mock */
+    .mock-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em;
+      color: var(--blue); text-align: center; margin-bottom: 8px;
+    }
+    .mock-countdown {
+      font-size: 28px; font-weight: 800; text-align: center;
+      letter-spacing: -.02em; margin-bottom: 12px;
+    }
+    .mock-hold {
+      width: 80px; height: 80px; border-radius: 50%;
+      border: 3px solid var(--border);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      margin: 0 auto;
+      font-size: 10px; font-weight: 700; text-align: center;
+      color: var(--txt2);
+    }
+    .mock-hold .t { font-size: 14px; font-weight: 800; color: var(--txt); }
+
+    /* ── Features ──────────────────────────────────────────────────── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .feature {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 28px;
+    }
+    .feature .icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--blue-l);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .feature h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feature p  { font-size: 14px; color: var(--txt2); line-height: 1.65; }
+
+    /* ── How it works ─────────────────────────────────────────────── */
+    .how {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 72px 24px;
+      text-align: center;
+    }
+    .how h2 { font-size: 32px; font-weight: 800; margin-bottom: 52px; letter-spacing: -.02em; }
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .step {
+      flex: 1;
+      min-width: 180px;
+      padding: 0 24px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 22px;
+      right: -1px;
+      width: 2px;
+      height: 44px;
+      background: var(--border);
+    }
+    @media (max-width: 600px) {
+      .step:not(:last-child)::after { display: none; }
+    }
+    .step-num {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .step h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .step p  { font-size: 13px; color: var(--txt2); }
+
+    /* ── Warning ──────────────────────────────────────────────────── */
+    .warning {
+      max-width: 640px;
+      margin: 56px auto;
+      padding: 28px 32px;
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-radius: 16px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .warning .icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+    .warning h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: #92400E; }
+    .warning p  { font-size: 13px; color: #78350F; line-height: 1.6; }
+
+    /* ── CTA ──────────────────────────────────────────────────────── */
+    .cta {
+      text-align: center;
+      padding: 80px 24px;
+    }
+    .cta h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -.02em; }
+    .cta p  { font-size: 16px; color: var(--txt2); margin-bottom: 36px; }
+
+    /* ── Footer ───────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer .logo { font-size: 15px; font-weight: 700; color: var(--txt); }
+    footer p { font-size: 13px; color: var(--txt2); }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .hero { padding: 72px 20px 60px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="#">
+    <span class="lock">🔒</span> Locky
+  </a>
+  <a class="nav-dl" href="dist/Locky_Installer.exe" download>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <path d="M8 1v9M4 7l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Download
+  </a>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="badge">Windows 10 / 11 &nbsp;·&nbsp; Free</div>
+
+  <h1>
+    Deep <span class="accent">Focus.</span><br>
+    Zero Distractions.
+  </h1>
+
+  <p>
+    Locky blocks every app and website on your PC except the ones you choose.
+    When you need out, hold a button for five straight minutes.
+    That's the only exit.
+  </p>
+
+  <a class="dl-btn" href="dist/Locky_Installer.exe" download>
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+      <path d="M8 1v9M4 7l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Download for Windows
+  </a>
+  <p class="dl-meta">One UAC prompt at install — never again after that.</p>
+</section>
+
+<!-- ── App Preview ──────────────────────────────────────────────────── -->
+<div class="preview">
+  <!-- Setup screen -->
+  <div class="screen-card">
+    <div class="bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    </div>
+    <div class="screen-body">
+      <div class="mock-title">Locky</div>
+      <div class="mock-sub">Deep focus, zero distractions.</div>
+      <div class="mock-time">
+        <span>02</span><span class="mock-colon">:</span><span>00</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:14px">
+        <span style="font-size:10px;color:var(--txt2)">HRS</span>
+        <span style="font-size:10px;color:transparent">_</span>
+        <span style="font-size:10px;color:var(--txt2)">MIN</span>
+      </div>
+      <div class="mock-btn">Start Focus</div>
+    </div>
+  </div>
+
+  <!-- Locked screen -->
+  <div class="screen-card">
+    <div class="bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    </div>
+    <div class="screen-body">
+      <div class="mock-label">FOCUS MODE</div>
+      <div class="mock-countdown">01:47:23</div>
+      <div style="font-size:10px;color:var(--txt2);text-align:center;margin-bottom:14px">
+        Allowed: Chrome &nbsp;·&nbsp; Notion
+      </div>
+      <div class="mock-hold">
+        <div class="t">5:00</div>
+        <div>to unlock</div>
+      </div>
+      <div style="font-size:9px;color:var(--txt2);text-align:center;margin-top:10px">
+        Hold continuously for 5 min
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Features ────────────────────────────────────────────────────── -->
+<section class="features">
+  <div class="feature">
+    <div class="icon">⏱</div>
+    <h3>Set a Timer</h3>
+    <p>Pick your session length from 1 minute up to 23 hours. Locky sits in your system tray and starts the moment you hit Go.</p>
+  </div>
+
+  <div class="feature">
+    <div class="icon">🛡</div>
+    <h3>Everything Blocked</h3>
+    <p>Apps that aren't on your whitelist can't open. Chrome locks to only your approved domains — other browsers are blocked entirely.</p>
+  </div>
+
+  <div class="feature">
+    <div class="icon">🔓</div>
+    <h3>5-Minute Unlock</h3>
+    <p>The only way out is holding a big button continuously for five minutes. Let go for even a second and the clock resets to zero.</p>
+  </div>
+
+  <div class="feature">
+    <div class="icon">🔄</div>
+    <h3>Crash-Proof</h3>
+    <p>A Task Scheduler watchdog restarts Locky within 60 seconds if the process is killed. Rebooting resumes your session automatically.</p>
+  </div>
+
+  <div class="feature">
+    <div class="icon">⚙️</div>
+    <h3>Your Whitelist</h3>
+    <p>Allow the exact apps and sites you need — study tools, documentation, music players. Everything else stays locked out.</p>
+  </div>
+
+  <div class="feature">
+    <div class="icon">🚫</div>
+    <h3>No UAC After Install</h3>
+    <p>Windows prompts once during installation. After that, Locky runs elevated at every login with zero prompts.</p>
+  </div>
+</section>
+
+<!-- ── How it works ─────────────────────────────────────────────────── -->
+<section class="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>Install</h4>
+      <p>Run the installer. One UAC prompt, done forever.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>Configure</h4>
+      <p>Add the apps and sites you need during focus sessions.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>Start Focus</h4>
+      <p>Set a timer and hit Start. Everything else disappears.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h4>Stay Locked</h4>
+      <p>Work. Hold the button for 5 min when you're done.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Warning ──────────────────────────────────────────────────────── -->
+<div class="warning" style="margin-left:auto;margin-right:auto;max-width:760px;padding-left:40px;padding-right:40px">
+  <div class="icon">⚠️</div>
+  <div>
+    <h4>This is a serious focus tool</h4>
+    <p>
+      Locky is intentionally difficult to bypass. Once a session starts, new apps
+      not on your whitelist are killed immediately. Chrome is restricted at the
+      policy level. The only sanctioned exit requires a continuous 5-minute hold.
+      Make sure you've saved your work and configured your whitelist before starting.
+    </p>
+  </div>
+</div>
+
+<!-- ── CTA ──────────────────────────────────────────────────────────── -->
+<section class="cta">
+  <h2>Ready to focus?</h2>
+  <p>Free download. Windows 10 and 11. No account required.</p>
+  <a class="dl-btn" href="dist/Locky_Installer.exe" download>
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+      <path d="M8 1v9M4 7l4 4 4-4M2 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Download Locky — Free
+  </a>
+  <p class="dl-meta" style="margin-top:14px">~50 MB &nbsp;·&nbsp; No installer junk &nbsp;·&nbsp; No telemetry</p>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────── -->
+<footer>
+  <span class="logo">🔒 Locky</span>
+  <p>Deep Focus. Zero Distractions.</p>
+  <p>Windows 10 / 11 &nbsp;·&nbsp; Free &nbsp;·&nbsp; Open Source</p>
+</footer>
+
+</body>
+</html>
